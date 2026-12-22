@@ -1,0 +1,115 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoRecover Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header>
+        <h1>AutoRecover</h1>
+        <p>Automated Application Failure Detection and Recovery</p>
+    </header>
+
+    <main>
+        <section class="welcome">
+            <h2>Deployment Monitoring Dashboard</h2>
+            <p>Monitor application health and deployment activities.</p>
+        </section>
+
+        <section class="cards">
+
+            <div class="card">
+                <h3>Application Status</h3>
+                <p class="status" id="appStatus">{{ health.status }}</p>
+                <p>{{ health.message }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Deployment Status</h3>
+                <p id="deploymentStatus">Waiting for deployment</p>
+            </div>
+
+            <div class="card">
+                <h3>Recovery Status</h3>
+                <p id="recoveryStatus">Not required</p>
+            </div>
+
+        </section>
+
+        <section class="history">
+            <h2>Deployment Controls</h2>
+
+            <button onclick="deployApplication()">
+                Simulate Successful Deployment
+            </button>
+
+            <button onclick="failDeployment()">
+                Simulate Failed Deployment
+            </button>
+
+            <h2>Deployment History</h2>
+            <ul id="historyList">
+                <li>No deployment activities recorded yet.</li>
+            </ul>
+
+            <p>Last health check: {{ health.checked_at }}</p>
+            <p id="currentVersion">Current Version: Version 1</p>
+        </section>
+    </main>
+
+    <footer>
+        <p>AutoRecover | CI/CD Pipeline Project</p>
+    </footer>
+
+    <script>
+
+        async function updateDashboard() {
+            const response = await fetch("/api/status");
+            const data = await response.json();
+
+            document.getElementById("deploymentStatus").textContent =
+                data.deployment;
+
+            document.getElementById("recoveryStatus").textContent =
+                data.recovery;
+
+            document.getElementById("currentVersion").textContent =
+                "Current Version: " + data.current_version;
+
+            const historyList = document.getElementById("historyList");
+            historyList.innerHTML = "";
+
+            if (data.history.length === 0) {
+                historyList.innerHTML =
+                    "<li>No deployment activities recorded yet.</li>";
+            } else {
+                data.history.forEach(item => {
+                    const li = document.createElement("li");
+                    li.textContent = item.version + " - " + item.status;
+                    historyList.appendChild(li);
+                });
+            }
+        }
+
+        async function deployApplication() {
+            await fetch("/deploy", { method: "POST" });
+            await updateDashboard();
+        }
+
+        async function failDeployment() {
+            await fetch("/deploy/fail", { method: "POST" });
+            await updateDashboard();
+        }
+
+        updateDashboard();
+
+    </script>
+
+</body>
+</html>
+
