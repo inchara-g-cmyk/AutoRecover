@@ -1,4 +1,4 @@
-name: AutoRecover CI
+name: AutoRecover CI-CD
 
 on:
   push:
@@ -30,3 +30,11 @@ jobs:
       - name: Test application
         run: |
           python -c "from app import app; client = app.test_client(); response = client.get('/'); assert response.status_code == 200; print('Application test passed')"
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deployment Simulation
+        run: echo "Application deployment completed successfully"
